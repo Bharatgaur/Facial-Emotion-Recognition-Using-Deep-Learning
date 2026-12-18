@@ -26,7 +26,7 @@ def build_augmentation_layer(
     rotation_range: float = 0.15,
     zoom_range: float = 0.15,
     horizontal_flip: bool = True,
-    brightness_range: tuple = (0.80, 1.20),
+    brightness_range: float = 0.20,
     contrast_range: float = 0.10,
     translation_range: float = 0.10,
     noise_stddev: float = 0.02,
@@ -75,7 +75,7 @@ def build_augmentation_layer(
         ),
 
         # Brightness jitter (lighting condition variation)
-        tf.keras.layers.RandomBrightness(factor=brightness_range),
+        tf.keras.layers.RandomBrightness(factor=brightness_range, value_range=(0.0, 1.0)),
 
         # Contrast jitter (camera / monitor variation)
         tf.keras.layers.RandomContrast(factor=contrast_range),
