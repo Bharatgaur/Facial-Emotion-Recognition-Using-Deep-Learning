@@ -5,7 +5,7 @@
 [![OpenCV](https://img.shields.io/badge/OpenCV-4.7+-green.svg)](https://opencv.org)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Industry-grade end-to-end Facial Emotion Recognition system** using CNN, Transfer Learning, real-time OpenCV detection, and a Streamlit/Flask deployment interface.
+> **End-to-end Facial Emotion Recognition project** using a custom CNN, MobileNetV2/VGG16 transfer learning, real-time OpenCV webcam detection, and local Streamlit and Flask demo apps. The best model (custom CNN) reaches 60.26% validation accuracy on FER-2013 (see Results and Evaluation).
 
 ---
 
@@ -181,37 +181,50 @@ Two-phase training with block-level unfreezing (block4 and block5).
 
 ## Results and Evaluation
 
-### Overall Performance (Custom CNN, 60 epochs)
+All numbers below were measured on the 7,066 validation images (details in `results/METRICS.md`).
+There is no separate test set: the validation set was also used to choose the best epoch, so the
+numbers are slightly optimistic. Each model was trained once.
+
+### Overall Performance (Custom CNN, best epoch 54 of 60)
 
 | Metric | Score |
 |--------|-------|
-| Validation Accuracy | **64.1 %** |
-| Macro Precision | 0.67 |
-| Macro Recall | 0.64 |
-| Macro F1-Score | 0.65 |
+| Validation Accuracy | **60.26 %** |
+| Macro F1-Score | 0.56 |
 
-### Per-class Performance
+For reference, always predicting "happy" gives 25.8 %.
 
-| Emotion | Precision | Recall | F1 | Support |
-|---------|-----------|--------|----|---------|
-| angry | 0.61 | 0.60 | 0.61 | 960 |
-| disgust | 0.58 | 0.50 | 0.54 | 111 |
-| fear | 0.55 | 0.62 | 0.58 | 1,018 |
-| happy | **0.84** | **0.72** | **0.78** | 1,825 |
-| neutral | 0.68 | 0.67 | 0.67 | 1,216 |
-| sad | 0.64 | 0.67 | 0.65 | 1,139 |
-| surprise | 0.77 | 0.68 | 0.72 | 797 |
+### Per-class F1 (Custom CNN)
+
+| Emotion | F1 | Support |
+|---------|----|---------|
+| angry | 0.49 | 960 |
+| disgust | 0.45 | 111 |
+| fear | 0.39 | 1,018 |
+| happy | **0.84** | 1,825 |
+| neutral | 0.58 | 1,216 |
+| sad | 0.47 | 1,139 |
+| surprise | 0.71 | 797 |
 
 ### Model Comparison
 
-| Model | Val Accuracy | Parameters | Latency (CPU) |
-|-------|-------------|-----------|---------------|
-| Custom CNN | 64.1% | 1.77 M | approx. 8 ms/frame |
-| MobileNetV2 TL | **68.2%** | 3.40 M | approx. 12 ms/frame |
-| VGG16 TL | 67.1% | 14.72 M | approx. 32 ms/frame |
+| Model | Val Accuracy | Macro F1 | Parameters |
+|-------|-------------|----------|-----------|
+| Custom CNN | **60.26%** | 0.56 | 1.77 M |
+| MobileNetV2 (transfer learning) | 51.97% | 0.47 | 2.59 M |
+| VGG16 (transfer learning) | 51.26% | 0.45 | 15.11 M |
 
-> **Winner for production:** MobileNetV2, best accuracy with acceptable latency.
-> **Winner for edge/mobile:** Custom CNN, smallest model, fastest inference.
+> The small custom CNN scored highest. MobileNetV2 and VGG16 were fine-tuned for 15 + 20 epochs
+> on 48x48 images and were still improving slowly, so longer training may close the gap.
+> Inference latency was not measured.
+
+### Limitations
+
+- FER-2013 labels are noisy; fear, sad and angry are often confused.
+- Training images are 48x48 grayscale face crops; webcam photos look different (domain shift),
+  so live predictions are less reliable than the validation number. Mild anger was often shown as neutral.
+- The apps crop the largest detected face (Haar cascade) before predicting.
+- The Streamlit and Flask apps run locally only; they are not deployed anywhere.
 
 ---
 
