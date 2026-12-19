@@ -31,7 +31,7 @@ from PIL import Image
 import tensorflow as tf
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
-from predict import predict_emotion, load_model_for_inference, EMOTION_EMOJI
+from predict import predict_emotion, load_model_for_inference, EMOTION_EMOJI, crop_largest_face
 
 # ── Setup ──────────────────────────────────────────────────────────────────────
 ROOT      = os.path.join(os.path.dirname(__file__), '..')
@@ -192,7 +192,7 @@ def predict():
 
     try:
         pil_img  = Image.open(io.BytesIO(file.read())).convert('RGB')
-        face_arr = np.array(pil_img, dtype=np.uint8)
+        face_arr = crop_largest_face(np.array(pil_img, dtype=np.uint8))
         model    = get_model()
         result   = predict_emotion(model, face_arr,
                                    class_names=EMOTION_LABELS,
@@ -217,7 +217,7 @@ def predict_base64():
     try:
         img_bytes = base64.b64decode(payload['image'])
         pil_img   = Image.open(io.BytesIO(img_bytes)).convert('RGB')
-        face_arr  = np.array(pil_img, dtype=np.uint8)
+        face_arr = crop_largest_face(np.array(pil_img, dtype=np.uint8))
         model     = get_model()
         result    = predict_emotion(model, face_arr,
                                     class_names=EMOTION_LABELS,

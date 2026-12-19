@@ -29,7 +29,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
-from predict import (load_model_for_inference, predict_emotion,
+from predict import (load_model_for_inference, predict_emotion,crop_largest_face,
                      EMOTION_EMOJI, CONF_HIGH, CONF_MEDIUM)
 
 ROOT      = os.path.join(os.path.dirname(__file__), '..')
@@ -110,7 +110,7 @@ model = get_model(model_path)
 # ─── Helpers ───────────────────────────────────────────────────────────────────
 
 def pil_to_array(pil_img: Image.Image) -> np.ndarray:
-    return np.array(pil_img.convert('RGB'), dtype=np.uint8)
+    return crop_largest_face(np.array(pil_img.convert('RGB'), dtype=np.uint8))
 
 
 def make_prob_figure(result: dict) -> plt.Figure:
