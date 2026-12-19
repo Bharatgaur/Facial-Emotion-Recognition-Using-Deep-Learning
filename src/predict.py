@@ -84,6 +84,17 @@ def preprocess_face(face_img: np.ndarray,
         arr = arr[..., np.newaxis]          # (H, W, 1)
     return np.expand_dims(arr, axis=0)      # (1, H, W, C)
 
+def crop_largest_face(img_arr: np.ndarray) -> np.ndarray:
+    """Return the largest detected face (small margin kept); the whole image if no face is found."""
+    import cv2
+    rgb = img_arr if img_arr.ndim == 3 else np.stack([img_arr] * 3, axis=-1)
+    gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+    detector = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
+    faces = detector.detectMultiScale(gray, 1.1, 5, minSize=(40, 40))
+    if len(faces) == 0:
+        return img_arr
+    x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
+    return img_arr[y:y + h, x:x + w]
 
 def predict_emotion(model: tf.keras.Model,
                     face_img: np.ndarray,
@@ -151,7 +162,7 @@ def predict_from_path(model: tf.keras.Model,
     Same dict as predict_emotion().
     """
     pil_img  = Image.open(img_path).convert('RGB')
-    face_arr = np.array(pil_img, dtype=np.uint8)
+    face_arr = crop_largest_face(np.array(pil_img, dtype=np.uint8))
     return predict_emotion(model, face_arr, class_names, grayscale=grayscale)
 
 
